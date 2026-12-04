@@ -1,0 +1,68 @@
+/* THE LAST MEMORY — Week 1 UI. Palette: #C89B65 / #647C8E / #51483E / #DDD5C5 */
+:root {
+  --tan: #c89b65;
+  --slate: #647c8e;
+  --brown: #51483e;
+  --cream: #ddd5c5;
+  --ink: #1c1712;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #14100c; font-family: Georgia, 'Times New Roman', serif; color: var(--cream); }
+#app { position: fixed; inset: 0; }
+#game-canvas { display: block; width: 100%; height: 100%; }
+.hidden { display: none !important; }
+
+.overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(12, 9, 6, 0.82); backdrop-filter: blur(2px); z-index: 20; }
+.menu-inner { text-align: center; max-width: 560px; padding: 32px; }
+.menu-inner h1 { font-size: 52px; letter-spacing: 6px; color: var(--tan); font-weight: normal; margin-bottom: 12px; }
+.menu-inner h2 { font-size: 30px; letter-spacing: 3px; color: var(--tan); font-weight: normal; margin-bottom: 18px; }
+.tagline { font-style: italic; font-size: 19px; line-height: 1.6; color: var(--cream); margin-bottom: 14px; }
+.meta { font-size: 13px; letter-spacing: 1px; color: var(--slate); margin-bottom: 28px; }
+.btn-primary, .btn-ghost { display: inline-block; font-family: inherit; font-size: 17px; letter-spacing: 2px; padding: 12px 34px; margin: 6px; cursor: pointer; border: 1px solid var(--tan); border-radius: 2px; background: var(--tan); color: var(--ink); }
+.btn-ghost { background: transparent; color: var(--tan); }
+.btn-primary:hover { background: #d8ab74; }
+.btn-ghost:hover { background: rgba(200, 155, 101, 0.15); }
+#howto { margin: 18px 0; font-size: 15px; line-height: 1.9; color: var(--cream); border-top: 1px solid rgba(221, 213, 197, 0.25); padding-top: 16px; }
+.settings { margin-top: 22px; font-size: 14px; color: var(--slate); display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.settings label { display: flex; gap: 10px; align-items: center; }
+.settings input[type="range"] { width: 150px; accent-color: var(--tan); }
+.version { margin-top: 26px; font-size: 12px; color: rgba(100, 124, 142, 0.8); letter-spacing: 1px; }
+.progress { width: 320px; height: 8px; margin: 20px auto; background: rgba(221, 213, 197, 0.2); border-radius: 4px; overflow: hidden; }
+#progress-bar { height: 100%; width: 0%; background: var(--tan); transition: width 0.25s ease; }
+#progress-label { color: var(--slate); font-style: italic; }
+
+/* HUD */
+#hud { position: absolute; inset: 0; pointer-events: none; z-index: 10; }
+#crosshair { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 22px; color: rgba(221, 213, 197, 0.85); text-shadow: 0 0 4px #000; }
+#interact-prompt { position: absolute; left: 50%; top: 58%; transform: translateX(-50%); font-size: 17px; background: rgba(20, 16, 12, 0.75); padding: 8px 16px; border: 1px solid rgba(200, 155, 101, 0.6); border-radius: 3px; }
+#interact-prompt .key { display: inline-block; border: 1px solid var(--tan); border-radius: 3px; padding: 1px 8px; margin-right: 8px; color: var(--tan); font-weight: bold; }
+#objective { position: absolute; top: 18px; left: 20px; font-size: 15px; font-style: italic; color: var(--cream); text-shadow: 0 1px 3px #000; max-width: 420px; line-height: 1.5; }
+#fragment-counter { position: absolute; top: 18px; right: 20px; font-size: 14px; letter-spacing: 1px; color: var(--tan); text-shadow: 0 1px 3px #000; }
+#flashlight-hint { position: absolute; bottom: 16px; right: 20px; font-size: 12px; color: rgba(221, 213, 197, 0.5); }
+#chapter-card { position: absolute; left: 50%; top: 34%; transform: translate(-50%, -50%); text-align: center; animation: fadein 1s ease; }
+#chapter-title { font-size: 40px; letter-spacing: 8px; color: var(--tan); text-shadow: 0 2px 12px #000; }
+#chapter-sub { font-size: 16px; font-style: italic; color: var(--cream); margin-top: 6px; }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+#subtitle { position: absolute; left: 50%; bottom: 12%; transform: translateX(-50%); max-width: 640px; text-align: center; font-size: 18px; line-height: 1.6; background: rgba(12, 9, 6, 0.72); padding: 10px 22px; border-radius: 3px; }
+#subtitle-speaker { color: var(--tan); font-variant: small-caps; letter-spacing: 1px; margin-right: 10px; }
+#toast { position: absolute; left: 50%; bottom: 22%; transform: translateX(-50%); font-size: 15px; font-style: italic; color: var(--cream); background: rgba(20, 16, 12, 0.7); padding: 8px 18px; border-radius: 3px; }
+
+/* Journal */
+.journal-inner { background: #1d1712; border: 1px solid var(--tan); padding: 28px 36px; max-width: 520px; width: 90%; border-radius: 4px; }
+.journal-inner h2 { color: var(--tan); letter-spacing: 4px; font-weight: normal; margin-bottom: 14px; }
+#journal-list { list-style: none; line-height: 2; font-size: 15px; }
+#journal-list li b { color: var(--tan); }
+.dim { color: var(--slate); font-size: 14px; margin-top: 14px; line-height: 1.5; }
+
+/* Puzzle 1 */
+.puzzle-inner { background: #1d1712; border: 1px solid var(--tan); padding: 26px 34px; max-width: 620px; width: 94%; border-radius: 4px; text-align: center; }
+.puzzle-inner h2 { color: var(--tan); letter-spacing: 3px; font-weight: normal; margin-bottom: 8px; }
+#puzzle-board { display: flex; gap: 4px; width: 312px; margin: 20px auto 14px; padding: 4px; background: #0e0b08; border: 2px solid var(--brown); }
+.puzzle-slot { width: 100px; height: 100px; background: rgba(221, 213, 197, 0.08); border: 1px dashed rgba(200, 155, 101, 0.5); }
+.puzzle-slot.filled { border-style: solid; border-color: var(--tan); }
+#puzzle-tray { display: flex; gap: 14px; justify-content: center; min-height: 110px; padding: 10px; }
+.puzzle-piece { width: 100px; height: 100px; cursor: grab; background-image: var(--photo); background-size: 300px 100px; border: 1px solid rgba(221, 213, 197, 0.7); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6); touch-action: none; user-select: none; }
+.puzzle-piece:active { cursor: grabbing; }
+.puzzle-piece.dragging { position: fixed; z-index: 50; pointer-events: none; opacity: 0.95; }
+#puzzle-status { margin: 12px 0; font-size: 15px; color: var(--tan); letter-spacing: 1px; }
+#puzzle-board.solved { border-color: var(--tan); box-shadow: 0 0 24px rgba(200, 155, 101, 0.5); }

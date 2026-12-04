@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>THE LAST MEMORY — a psychological mystery</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- HUD (in-game) -->
+      <div id="hud" class="hidden">
+        <div id="crosshair">+</div>
+        <div id="interact-prompt" class="hidden"><span class="key">E</span> <span id="interact-label"></span></div>
+        <div id="objective"><span id="objective-text"></span></div>
+        <div id="fragment-counter">Fragments <span id="fragment-count">0</span>/6</div>
+        <div id="chapter-card" class="hidden"><div id="chapter-title"></div><div id="chapter-sub"></div></div>
+        <div id="subtitle" class="hidden"><span id="subtitle-speaker"></span><span id="subtitle-text"></span></div>
+        <div id="toast" class="hidden"></div>
+        <div id="flashlight-hint">F — flashlight</div>
+      </div>
+
+      <!-- Main menu -->
+      <div id="menu" class="overlay">
+        <div class="menu-inner">
+          <h1>THE LAST MEMORY</h1>
+          <p class="tagline">Some memories are not meant to be remembered.<br />Others are not meant to be forgotten.</p>
+          <p class="meta">A psychological mystery &middot; Chroma Awards Season 2 &middot; Interactive Narrative</p>
+          <button id="btn-begin" class="btn-primary">Begin</button>
+          <button id="btn-how" class="btn-ghost">How to play</button>
+          <div id="howto" class="hidden">
+            <p><b>W A S D</b> move &nbsp;·&nbsp; <b>Mouse</b> look &nbsp;·&nbsp; <b>Shift</b> sprint</p>
+            <p><b>E</b> interact &nbsp;·&nbsp; <b>F</b> flashlight &nbsp;·&nbsp; <b>Tab</b> evidence journal &nbsp;·&nbsp; <b>Q</b> Memory Archive &nbsp;·&nbsp; <b>Esc</b> pause</p>
+            <p>Explore the house. Restore the memory. Decide what is true.</p>
+          </div>
+          <div class="settings">
+            <label>Mouse sensitivity <input id="opt-sensitivity" type="range" min="0.3" max="2.5" step="0.1" value="1" /></label>
+            <label>Volume <input id="opt-volume" type="range" min="0" max="1" step="0.05" value="0.6" /></label>
+          </div>
+          <p class="version">Week 1 foundation build &middot; v0.1.0 &middot; placeholder art &amp; dialogue</p>
+        </div>
+      </div>
+
+      <!-- Loading screen -->
+      <div id="loading" class="overlay hidden">
+        <div class="menu-inner">
+          <h2>Loading the house…</h2>
+          <div class="progress"><div id="progress-bar"></div></div>
+          <p id="progress-label">Warming the lights</p>
+        </div>
+      </div>
+
+      <!-- Pause menu -->
+      <div id="pause" class="overlay hidden">
+        <div class="menu-inner">
+          <h2>Paused</h2>
+          <button id="btn-resume" class="btn-primary">Resume</button>
+          <button id="btn-restart" class="btn-ghost">Restart chapter</button>
+          <div class="settings">
+            <label>Mouse sensitivity <input id="opt-sensitivity-2" type="range" min="0.3" max="2.5" step="0.1" value="1" /></label>
+            <label>Volume <input id="opt-volume-2" type="range" min="0" max="1" step="0.05" value="0.6" /></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Evidence journal (Week 1: fragments only) -->
+      <div id="journal" class="overlay hidden">
+        <div class="journal-inner">
+          <h2>Evidence</h2>
+          <ul id="journal-list"></ul>
+          <p class="dim">Chapter 2 will add the trust decision and audio recordings here. (Week 2)</p>
+          <button id="btn-journal-close" class="btn-primary">Close (Tab)</button>
+        </div>
+      </div>
+
+      <!-- Puzzle 1: Memory Reconstruction -->
+      <div id="puzzle1" class="overlay hidden">
+        <div class="puzzle-inner">
+          <h2>Memory Reconstruction</h2>
+          <p class="dim">Drag the three pieces into the frame. Click a piece to rotate it 90&deg;. The photograph must be whole — and the right way up.</p>
+          <div id="puzzle-board">
+            <div class="puzzle-slot" data-slot="0"></div>
+            <div class="puzzle-slot" data-slot="1"></div>
+            <div class="puzzle-slot" data-slot="2"></div>
+          </div>
+          <div id="puzzle-tray"></div>
+          <div id="puzzle-status">Pieces placed: 0 / 3</div>
+          <button id="btn-puzzle-close" class="btn-ghost">Step away (Esc)</button>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
