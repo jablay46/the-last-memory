@@ -48,11 +48,17 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #14100c; f
 #toast { position: absolute; left: 50%; bottom: 22%; transform: translateX(-50%); font-size: 15px; font-style: italic; color: var(--cream); background: rgba(20, 16, 12, 0.7); padding: 8px 18px; border-radius: 3px; }
 
 /* Journal */
-.journal-inner { background: #1d1712; border: 1px solid var(--tan); padding: 28px 36px; max-width: 520px; width: 90%; border-radius: 4px; }
+.journal-inner { background: #1d1712; border: 1px solid var(--tan); padding: 28px 36px; max-width: 560px; width: 92%; border-radius: 4px; max-height: 86vh; overflow-y: auto; }
 .journal-inner h2 { color: var(--tan); letter-spacing: 4px; font-weight: normal; margin-bottom: 14px; }
+.journal-inner h3 { color: var(--tan); font-size: 15px; letter-spacing: 2px; font-weight: normal; margin: 16px 0 6px; border-top: 1px solid rgba(221, 213, 197, 0.2); padding-top: 12px; }
 #journal-list { list-style: none; line-height: 2; font-size: 15px; }
 #journal-list li b { color: var(--tan); }
+#journal-recordings { list-style: none; line-height: 1.8; font-size: 15px; }
+#journal-recordings li b { color: var(--tan); }
+.journal-line { font-size: 15px; line-height: 1.6; }
+.journal-line b { color: var(--tan); }
 .dim { color: var(--slate); font-size: 14px; margin-top: 14px; line-height: 1.5; }
+.guard-note { color: #d08a7a; font-style: italic; }
 
 /* Puzzle 1 */
 .puzzle-inner { background: #1d1712; border: 1px solid var(--tan); padding: 26px 34px; max-width: 620px; width: 94%; border-radius: 4px; text-align: center; }
@@ -66,3 +72,26 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #14100c; f
 .puzzle-piece.dragging { position: fixed; z-index: 50; pointer-events: none; opacity: 0.95; }
 #puzzle-status { margin: 12px 0; font-size: 15px; color: var(--tan); letter-spacing: 1px; }
 #puzzle-board.solved { border-color: var(--tan); box-shadow: 0 0 24px rgba(200, 155, 101, 0.5); }
+
+/* Puzzle 2 — Audio Investigation */
+.puzzle2-inner { background: #1d1712; border: 1px solid var(--tan); padding: 26px 34px; max-width: 680px; width: 94%; border-radius: 4px; text-align: center; max-height: 88vh; overflow-y: auto; }
+.puzzle2-inner h2 { color: var(--tan); letter-spacing: 3px; font-weight: normal; margin-bottom: 8px; }
+.rec-cards { display: flex; gap: 16px; margin: 18px 0 10px; }
+.rec-card { flex: 1; border: 1px solid rgba(200, 155, 101, 0.4); border-radius: 4px; padding: 16px 14px; text-align: left; }
+.rec-card h3 { color: var(--tan); font-size: 16px; letter-spacing: 2px; font-weight: normal; }
+.rec-title { font-style: italic; font-size: 15px; margin: 6px 0 12px; }
+.rec-card .btn-play { font-size: 14px; padding: 8px 18px; margin: 0 0 10px; }
+.rec-transcript { font-size: 14px; line-height: 1.6; margin: 10px 0; border-top: 1px solid rgba(221, 213, 197, 0.2); padding-top: 10px; }
+.rec-transcript p { margin-bottom: 8px; }
+.rec-transcript b { color: var(--tan); }
+.rec-card .btn-choose { font-size: 14px; padding: 10px 16px; margin: 6px 0; width: 100%; }
+.rec-card .btn-choose:disabled { opacity: 0.75; cursor: default; }
+.rec-card.chosen { border-color: var(--tan); box-shadow: 0 0 16px rgba(200, 155, 101, 0.35); }
+.rec-card.rejected { opacity: 0.55; }
+.rec-status { font-size: 13px; font-style: italic; color: var(--slate); min-height: 18px; }
+#puzzle2-status { margin: 12px 0; font-size: 15px; color: var(--tan); letter-spacing: 1px; }
+
+/* Trust decision */
+.trust-inner { background: #1d1712; border: 1px solid var(--tan); padding: 30px 38px; max-width: 520px; width: 92%; border-radius: 4px; text-align: center; }
+.trust-inner h2 { color: var(--tan); letter-spacing: 3px; font-weight: normal; margin-bottom: 14px; }
+.trust-question { font-style: italic; font-size: 20px; line-height: 1.6; margin-bottom: 22px; }

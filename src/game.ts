@@ -5,13 +5,15 @@ import { FragmentTracker, FRAGMENTS } from './fragments';
 import { PLACEHOLDER_DIALOGUE } from './data/dialogue';
 import { AudioEngine } from './audio';
 import { Puzzle1 } from './puzzle1';
-import { UI } from './ui';
+import { Puzzle2 } from './puzzle2';
+import { EndingState, type RecordingId } from './ending';
+import { UI, type JournalState } from './ui';
 
-type GameState = 'menu' | 'loading' | 'playing' | 'puzzle' | 'paused' | 'journal';
+type GameState = 'menu' | 'loading' | 'playing' | 'puzzle' | 'puzzle2' | 'trust' | 'paused' | 'journal';
 
 const INTERACT_RANGE = 3.4;
 
-/** THE LAST MEMORY — Week 1 foundation build. */
+/** THE LAST MEMORY — Week 2 build: Chapter 2 playable, Puzzle 2 + trust decision. */
 export class Game {
   private renderer: THREE.WebGLRenderer;
   private world: World;
@@ -19,7 +21,9 @@ export class Game {
   private ui: UI;
   private audio = new AudioEngine();
   private fragments = new FragmentTracker();
+  private ending = new EndingState();
   private puzzle1: Puzzle1;
+  private puzzle2: Puzzle2;
   private state: GameState = 'menu';
   private raycaster = new THREE.Raycaster();
   private lastTime = 0;
@@ -27,6 +31,9 @@ export class Game {
   private chapter = 1;
   private puzzle1Solved = false;
   private livingRoomEntered = false;
+  private puzzle2Opened = false;
+  private chapter2Complete = false;
+  private trustOffered = false;
 
   constructor(private canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -34,6 +41,10 @@ export class Game {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    // Warm filmic tone mapping: softens the flat CG look, keeps the warm
+    // lamp light and cool moonlight distinct instead of muddy.
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.15;
 
     this.world = new World();
     this.player = new Player(canvas);
@@ -56,10 +67,22 @@ export class Game {
     this.puzzle1.bindDocument();
     document.getElementById('btn-puzzle-close')!.addEventListener('click', () => this.closePuzzle());
 
+    this.puzzle2 = new Puzzle2(
+      document.getElementById('puzzle2')!,
+      document.getElementById('puzzle2-status')!,
+      (id) => this.onPuzzle2Heard(id),
+      (id) => this.onPuzzle2Chosen(id),
+      (id) => this.audio.playRecording(id),
+    );
+    document.getElementById('btn-puzzle2-close')!.addEventListener('click', () => this.closePuzzle2());
+    document.getElementById('btn-trust-yes')!.addEventListener('click', () => this.decideTrust(true));
+    document.getElementById('btn-trust-no')!.addEventListener('click', () => this.decideTrust(false));
+
     // World callbacks.
     this.world.onArchiveInteract = () => this.openPuzzle1();
     this.world.onFragmentInteract = (frag) => this.collectFragment(frag.id);
     this.world.onDoorInteract = (door) => this.handleDoor(door);
+    this.world.onTapeRecorderInteract = () => this.openPuzzle2();
 
     // Input.
     document.addEventListener('keydown', (e) => this.onKeyDown(e));
@@ -152,6 +175,10 @@ export class Game {
       } else if (e.code === 'KeyQ') this.tryArchiveFromAnywhere();
     } else if (this.state === 'puzzle') {
       if (e.code === 'Escape') this.closePuzzle();
+    } else if (this.state === 'puzzle2') {
+      if (e.code === 'Escape') this.closePuzzle2();
+    } else if (this.state === 'trust') {
+      // Mandatory decision — Esc does nothing. Answer The Voice.
     } else if (this.state === 'journal') {
       if (e.code === 'Escape') this.toggleJournal();
     } else if (this.state === 'paused') {
@@ -159,11 +186,24 @@ export class Game {
     }
   }
 
+  private journalState(): JournalState {
+    const snap = this.ending.snapshot();
+    return {
+      foundIds: this.fragments.foundIds,
+      allFragments: FRAGMENTS,
+      heard: snap.heard,
+      recordingChoice: snap.recordingChoice,
+      trustedTheVoice: snap.trustedTheVoice,
+      endings: snap.endings,
+      guard: snap.guard,
+    };
+  }
+
   private toggleJournal(): void {
     if (this.state === 'playing') {
       this.state = 'journal';
       document.exitPointerLock();
-      this.ui.showJournal(this.fragments.foundIds, FRAGMENTS);
+      this.ui.showJournal(this.journalState());
     } else if (this.state === 'journal') {
       this.ui.hideJournal();
       this.state = 'playing';
@@ -214,8 +254,10 @@ export class Game {
     const def = FRAGMENTS.find((f) => f.id === id)!;
     this.ui.toast(`Fragment found: ${def.id} — ${def.name}`);
     this.ui.queueDialogue(PLACEHOLDER_DIALOGUE[def.dialogueKey] ?? []);
+    this.maybeTriggerTrust();
   }
 
+  // ------------------------------------------------------------ puzzle 1
   private openPuzzle1(): void {
     if (this.puzzle1Solved) {
       this.ui.toast('The Archive is quiet now — the memory is restored.');
@@ -249,6 +291,96 @@ export class Game {
     this.closePuzzle();
   }
 
+  // ------------------------------------------------------------ puzzle 2
+  private openPuzzle2(): void {
+    if (this.chapter < 2) {
+      this.ui.toast('The tape recorder is in the Living Room.');
+      return;
+    }
+    this.state = 'puzzle2';
+    document.exitPointerLock();
+    if (!this.puzzle2Opened) {
+      this.puzzle2Opened = true;
+      this.ui.queueDialogue(PLACEHOLDER_DIALOGUE.puzzle2Intro);
+    }
+    this.ui.showPuzzle2();
+    this.puzzle2.open();
+  }
+
+  private closePuzzle2(): void {
+    if (this.state !== 'puzzle2') return;
+    this.ui.hidePuzzle2();
+    this.state = 'playing';
+    this.player.requestLock();
+    // The trust decision fires once P2 is solved (and fragments found) —
+    // only after the P2 overlay is closed, so the two overlays never stack.
+    this.maybeTriggerTrust();
+  }
+
+  private onPuzzle2Heard(id: RecordingId): void {
+    // Hearing is not choosing — flags do not change here.
+    this.ending.markHeard(id);
+  }
+
+  private onPuzzle2Chosen(id: RecordingId): void {
+    // The ONLY place discoveredTruth is set. Never touches trustedTheVoice.
+    if (!this.ending.chooseRecording(id)) return;
+    this.audio.puzzleSolved();
+    this.ui.queueDialogue(
+      id === 'A' ? PLACEHOLDER_DIALOGUE.recordingChosenA : PLACEHOLDER_DIALOGUE.recordingChosenB,
+    );
+    this.ui.toast(
+      id === 'A'
+        ? 'You believe her — she wanted to stay.'
+        : 'You believe The Voice — she chose to leave.',
+    );
+    // Note: the trust decision is offered when the P2 overlay closes
+    // (see closePuzzle2), not while it is still open.
+  }
+
+  // ------------------------------------------------------------ trust decision
+  /** Chapter 2 step 5: fires once P2 is solved AND both Living Room fragments are found. */
+  private maybeTriggerTrust(): void {
+    if (this.trustOffered || this.chapter < 2) return;
+    if (!this.puzzle2.isChosen) return;
+    if (!this.fragments.isFound('M03') || !this.fragments.isFound('M04')) return;
+    this.trustOffered = true;
+    this.state = 'trust';
+    document.exitPointerLock();
+    this.ui.queueDialogue(PLACEHOLDER_DIALOGUE.trustAsk);
+    this.ui.showTrust();
+  }
+
+  /** THE SOLE setter of trustedTheVoice. Nothing else in the game calls it. */
+  private decideTrust(trust: boolean): void {
+    if (this.state !== 'trust') return;
+    if (!this.ending.decideTrust(trust)) return;
+    this.ui.hideTrust();
+    this.state = 'playing';
+    this.player.requestLock();
+    this.audio.puzzleSolved();
+    this.ui.queueDialogue(
+      trust ? PLACEHOLDER_DIALOGUE.trustYes : PLACEHOLDER_DIALOGUE.trustNo,
+    );
+    this.chapter2Complete = true;
+    this.ui.setObjective('Chapter 2 complete — the Bedroom waits for Chapter 3.');
+    this.ui.queueDialogue(PLACEHOLDER_DIALOGUE.chapter2Complete);
+    if (this.ending.isGuardState) {
+      // Both decisions made, both flags false: no ending unlocked.
+      // Guard only — the game stays playable; Week 3's ending gate
+      // consumes availableEndings() and will present the guard there.
+      this.ui.queueDialogue(PLACEHOLDER_DIALOGUE.guardState);
+      this.ui.toast('No ending is unlocked. The house waits.', 5000);
+    } else {
+      const names = this.ending
+        .availableEndings()
+        .map((e) => (e === 'acceptance' ? 'Acceptance' : 'Truth'))
+        .join(' + ');
+      this.ui.toast(`Unlocked so far: ${names}.`, 4200);
+    }
+  }
+
+  // ------------------------------------------------------------ doors
   private handleDoor(door: Door): void {
     if (door.open) return;
     if (door.locked) {
@@ -259,6 +391,26 @@ export class Game {
     }
     this.world.openDoor(door);
     this.audio.doorUnlock();
+  }
+
+  // ------------------------------------------------------------ debug (tests)
+  /** Snapshot for the headless test harness — flags, chapter, puzzle state. */
+  debugEnding(): {
+    snapshot: ReturnType<EndingState['snapshot']>;
+    chapter: number;
+    chapter2Complete: boolean;
+    puzzle1Solved: boolean;
+    puzzle2Chosen: boolean;
+    trustOffered: boolean;
+  } {
+    return {
+      snapshot: this.ending.snapshot(),
+      chapter: this.chapter,
+      chapter2Complete: this.chapter2Complete,
+      puzzle1Solved: this.puzzle1Solved,
+      puzzle2Chosen: this.puzzle2.isChosen,
+      trustOffered: this.trustOffered,
+    };
   }
 
   // ------------------------------------------------------------ loop
@@ -273,7 +425,7 @@ export class Game {
         this.livingRoomEntered = true;
         this.chapter = 2;
         this.ui.chapterCard('CHAPTER 2', 'The Forgotten — Living Room');
-        this.ui.setObjective('Explore the Living Room. (Chapter 2 content arrives in Week 2.)');
+        this.ui.setObjective('Explore the Living Room. Listen to the tape recorder. Find Eleanor\'s fragments.');
         this.ui.queueDialogue(PLACEHOLDER_DIALOGUE.livingRoomEnter);
       }
     }

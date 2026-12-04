@@ -1,3 +1,5 @@
+import { RECORDINGS, type EndingId, type RecordingId } from './ending';
+
 // DOM UI: menu, loading, HUD, pause, journal, subtitles, toasts, chapter cards.
 export interface UIHandlers {
   onBegin: () => void;
@@ -5,6 +7,16 @@ export interface UIHandlers {
   onRestart: () => void;
   onSensitivity: (v: number) => void;
   onVolume: (v: number) => void;
+}
+
+export interface JournalState {
+  foundIds: string[];
+  allFragments: { id: string; name: string; room: string }[];
+  heard: RecordingId[];
+  recordingChoice: RecordingId | null;
+  trustedTheVoice: boolean | null;
+  endings: EndingId[];
+  guard: boolean;
 }
 
 function el<T extends HTMLElement>(id: string): T {
@@ -99,17 +111,68 @@ export class UI {
     el('puzzle1').classList.add('hidden');
   }
 
-  showJournal(foundIds: string[], all: { id: string; name: string; room: string }[]): void {
+  showPuzzle2(): void {
+    el('puzzle2').classList.remove('hidden');
+  }
+
+  hidePuzzle2(): void {
+    el('puzzle2').classList.add('hidden');
+  }
+
+  showTrust(): void {
+    el('trust').classList.remove('hidden');
+  }
+
+  hideTrust(): void {
+    el('trust').classList.add('hidden');
+  }
+
+  showJournal(state: JournalState): void {
+    // Fragments.
     const list = el('journal-list');
     list.innerHTML = '';
-    for (const f of all) {
+    for (const f of state.allFragments) {
       const li = document.createElement('li');
-      if (foundIds.includes(f.id)) {
+      if (state.foundIds.includes(f.id)) {
         li.innerHTML = `<b>${f.id}</b> — ${f.name} <span class="dim">(${f.room})</span>`;
       } else {
         li.innerHTML = `<b>${f.id}</b> — ??? <span class="dim">(${f.room})</span>`;
       }
       list.appendChild(li);
+    }
+    // Recordings.
+    const recs = el('journal-recordings');
+    recs.innerHTML = '';
+    for (const id of ['A', 'B'] as RecordingId[]) {
+      const def = RECORDINGS[id];
+      const li = document.createElement('li');
+      if (state.recordingChoice === id) {
+        li.innerHTML = `<b>Recording ${id}</b> — “${def.short}” — <b>you believe this version</b>`;
+      } else if (state.heard.includes(id)) {
+        li.innerHTML = `<b>Recording ${id}</b> — “${def.short}” — heard, not chosen`;
+      } else {
+        li.innerHTML = `<b>Recording ${id}</b> — ??? <span class="dim">(play it on the tape recorder)</span>`;
+      }
+      recs.appendChild(li);
+    }
+    // Trust.
+    const trust = el('journal-trust');
+    trust.innerHTML =
+      state.trustedTheVoice === true
+        ? 'You <b>trust</b> The Voice.'
+        : state.trustedTheVoice === false
+          ? 'You <b>do not trust</b> The Voice.'
+          : 'Undecided — The Voice is still waiting for your answer.';
+    // Endings unlocked so far.
+    const end = el('journal-endings');
+    if (state.guard) {
+      end.innerHTML =
+        '<span class="guard-note">No ending is unlocked. You trust no one, and you believe nothing she said — the house waits.</span>';
+    } else if (state.endings.length === 0) {
+      end.textContent = 'Nothing unlocked yet — keep exploring.';
+    } else {
+      const names = state.endings.map((e) => (e === 'acceptance' ? 'Acceptance' : 'Truth'));
+      end.innerHTML = `Unlocked: <b>${names.join(' + ')}</b>${state.endings.length === 2 ? ' — you will choose at the end of Chapter 3.' : ''}`;
     }
     el('journal').classList.remove('hidden');
   }
@@ -124,6 +187,14 @@ export class UI {
 
   get puzzleVisible(): boolean {
     return !el('puzzle1').classList.contains('hidden');
+  }
+
+  get puzzle2Visible(): boolean {
+    return !el('puzzle2').classList.contains('hidden');
+  }
+
+  get trustVisible(): boolean {
+    return !el('trust').classList.contains('hidden');
   }
 
   // ---------------------------------------------------------- HUD bits

@@ -71,4 +71,19 @@ export class AudioEngine {
   }
   doorUnlock(): void { this.blip(220, 0.3, 'sawtooth', 0.06); this.blip(330, 0.4, 'sawtooth', 0.05); }
   error(): void { this.blip(160, 0.15, 'square', 0.06); }
+
+  /** Placeholder recording playback (Week 2). Week 3: real ElevenLabs VO. */
+  playRecording(id: 'A' | 'B'): void {
+    if (id === 'A') {
+      // Warm, rising — Eleanor's voice, hopeful.
+      [523, 659, 784, 659].forEach((f, i) => {
+        window.setTimeout(() => this.blip(f, 0.4, 'sine', 0.1), i * 260);
+      });
+    } else {
+      // Cold, falling — The Voice, certain.
+      [392, 370, 330, 294].forEach((f, i) => {
+        window.setTimeout(() => this.blip(f, 0.4, 'triangle', 0.09), i * 260);
+      });
+    }
+  }
 }

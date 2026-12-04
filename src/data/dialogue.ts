@@ -25,10 +25,47 @@ export const PLACEHOLDER_DIALOGUE: Record<string, DialogueEntry[]> = {
   ],
   livingRoomEnter: [
     { id: 'lr-1', speaker: 'NARRATION', text: 'The Living Room. Dust on every surface — except the photographs. Someone kept those clean.' },
-    { id: 'lr-2', speaker: 'THE VOICE', text: 'Her family lived here. Ask the photographs what they remember. (Chapter 2 arrives in Week 2.)' },
+    { id: 'lr-2', speaker: 'THE VOICE', text: 'Her family lived here. The tape recorder on the coffee table still works. Listen to both versions — then tell me which one you believe.' },
+    { id: 'lr-3', speaker: 'NARRATION', text: 'A family photograph on the shelf. A cassette tape on the table. The room is waiting for you to look.' },
   ],
   bedroomLocked: [
-    { id: 'br-1', speaker: 'THE VOICE', text: 'Not yet. The bedroom keeps the last memory — and it is not ready for you. (Chapter 3 arrives in Week 3.)' },
+    { id: 'br-1', speaker: 'THE VOICE', text: 'Not yet. The bedroom keeps the last memory — and it is not ready for you.' },
+  ],
+  puzzle2Intro: [
+    { id: 'p2-0', speaker: 'THE VOICE', text: 'Two recordings. One tape, two voices, two different truths. Play them both. There is no wrong answer — only the one you choose to believe.' },
+  ],
+  recordingHeardA: [
+    { id: 'p2-a', speaker: 'ELEANOR', text: '"I did not leave. I wanted to stay. This house was my home."' },
+  ],
+  recordingHeardB: [
+    { id: 'p2-b', speaker: 'THE VOICE', text: '"She chose to leave. The door was open and she walked through it. That is the whole story."' },
+  ],
+  recordingChosenA: [
+    { id: 'p2-ca', speaker: 'NARRATION', text: 'You believe her. She wanted to stay — so something kept her here. The truth is in this house.' },
+    { id: 'p2-ca2', speaker: 'THE VOICE', text: 'So you believe her version. Interesting. Keep it close — you will need it.' },
+  ],
+  recordingChosenB: [
+    { id: 'p2-cb', speaker: 'NARRATION', text: 'You believe The Voice. She chose to leave — the door was open, and she walked out.' },
+    { id: 'p2-cb2', speaker: 'THE VOICE', text: 'A clean story. No villain, no mystery. Just a woman who went away. Hold on to that.' },
+  ],
+  trustAsk: [
+    { id: 'tr-0', speaker: 'THE VOICE', text: 'You have heard both versions now. Before we go further, answer me honestly — do you trust me?' },
+    { id: 'tr-1', speaker: 'NARRATION', text: 'The house is quiet. The question hangs in the air, and there is no way around it.' },
+  ],
+  trustYes: [
+    { id: 'tr-y1', speaker: 'THE VOICE', text: 'Then I will not lie to you again. Whatever waits in the bedroom — we face it together.' },
+    { id: 'tr-y2', speaker: 'NARRATION', text: 'Something in the house exhales, like a held breath finally released.' },
+  ],
+  trustNo: [
+    { id: 'tr-n1', speaker: 'THE VOICE', text: 'Wise. Or afraid. Either way — I will not stop you. The house keeps its own counsel.' },
+    { id: 'tr-n2', speaker: 'NARRATION', text: 'The silence that follows is heavier than before. You are on your own now.' },
+  ],
+  guardState: [
+    { id: 'gd-1', speaker: 'THE VOICE', text: 'You trust no one, and you believe nothing she said. Then there is no ending I can offer you — only the house, waiting.' },
+    { id: 'gd-2', speaker: 'NARRATION', text: 'No ending is unlocked. The truth you carry agrees with no one — not even yourself.' },
+  ],
+  chapter2Complete: [
+    { id: 'c2-1', speaker: 'NARRATION', text: 'Chapter 2 is done. The Living Room has told you everything it can. The Bedroom door waits — and whatever is behind it, you have already chosen what to believe.' },
   ],
   fragmentM01: [
     { id: 'm01', speaker: 'NARRATION', text: 'An old photograph. A woman on the porch, laughing. On the back, in faded ink: "Eleanor, summer 1989."' },

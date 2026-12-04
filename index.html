@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>THE LAST MEMORY — a psychological mystery</title>
+    <link rel="icon" href="data:," />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
@@ -39,7 +40,7 @@
             <label>Mouse sensitivity <input id="opt-sensitivity" type="range" min="0.3" max="2.5" step="0.1" value="1" /></label>
             <label>Volume <input id="opt-volume" type="range" min="0" max="1" step="0.05" value="0.6" /></label>
           </div>
-          <p class="version">Week 1 foundation build &middot; v0.1.0 &middot; placeholder art &amp; dialogue</p>
+          <p class="version">Week 2 build &middot; v0.2.0 &middot; placeholder art &amp; dialogue</p>
         </div>
       </div>
 
@@ -65,13 +66,58 @@
         </div>
       </div>
 
-      <!-- Evidence journal (Week 1: fragments only) -->
+      <!-- Evidence journal (Week 2: fragments + recordings + trust + endings) -->
       <div id="journal" class="overlay hidden">
         <div class="journal-inner">
           <h2>Evidence</h2>
+          <h3>Fragments</h3>
           <ul id="journal-list"></ul>
-          <p class="dim">Chapter 2 will add the trust decision and audio recordings here. (Week 2)</p>
+          <h3>Recordings</h3>
+          <ul id="journal-recordings"></ul>
+          <h3>The Voice</h3>
+          <p id="journal-trust" class="journal-line"></p>
+          <h3>Endings</h3>
+          <p id="journal-endings" class="journal-line"></p>
           <button id="btn-journal-close" class="btn-primary">Close (Tab)</button>
+        </div>
+      </div>
+
+      <!-- Puzzle 2: Audio Investigation -->
+      <div id="puzzle2" class="overlay hidden">
+        <div class="puzzle2-inner">
+          <h2>Audio Investigation</h2>
+          <p class="dim">Two recordings, two versions of the same night. Play both. Then choose the one you believe. There is no wrong answer — only the one you choose.</p>
+          <div class="rec-cards">
+            <div class="rec-card" data-rec="A">
+              <h3>Recording A</h3>
+              <p class="rec-title">&ldquo;She wanted to stay&rdquo;</p>
+              <button class="btn-ghost btn-play" data-play="A">▶ Play</button>
+              <div class="rec-transcript hidden"></div>
+              <button class="btn-primary btn-choose" data-choose="A">This is what happened</button>
+              <div class="rec-status"></div>
+            </div>
+            <div class="rec-card" data-rec="B">
+              <h3>Recording B</h3>
+              <p class="rec-title">&ldquo;She chose to leave&rdquo;</p>
+              <button class="btn-ghost btn-play" data-play="B">▶ Play</button>
+              <div class="rec-transcript hidden"></div>
+              <button class="btn-primary btn-choose" data-choose="B">This is what happened</button>
+              <div class="rec-status"></div>
+            </div>
+          </div>
+          <div id="puzzle2-status">No recording chosen yet.</div>
+          <button id="btn-puzzle2-close" class="btn-ghost">Step away (Esc)</button>
+        </div>
+      </div>
+
+      <!-- Trust decision — Chapter 2, step 5 (mandatory, no way around it) -->
+      <div id="trust" class="overlay hidden">
+        <div class="trust-inner">
+          <h2>The Voice asks you a question</h2>
+          <p class="trust-question">&ldquo;You have heard both versions now. Before we go further — do you trust me?&rdquo;</p>
+          <button id="btn-trust-yes" class="btn-primary">I trust you</button>
+          <button id="btn-trust-no" class="btn-ghost">I don&rsquo;t trust you</button>
+          <p class="dim">You must answer. There is no way around this.</p>
         </div>
       </div>
 
